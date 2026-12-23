@@ -7,7 +7,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Debrief Labs" />
     <meta property="og:title" content="Debrief Labs | AI research and agent payments" />
-    <meta property="og:description" content="Explore our research tools, try the reader simulation and download the Debrief Labs media kit." />
+    <meta property="og:description" content="Explore our research tools, see how the Agent Wallet works and try the reader simulation." />
     <meta property="og:url" content="https://debrieflabs.github.io/" />
     <meta property="og:image" content="https://debrieflabs.github.io/assets/media-kit/debrief-labs-social.png" />
     <meta property="og:image:width" content="1200" />
@@ -35,8 +35,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="labs.css" />
-    <script src="labs.js" defer></script>
+    <link rel="stylesheet" href="labs.css?v=0a530a1dfbc5" />
+    <script src="labs-site.js?v=fb9c7aa3c707" defer></script>
+    <script src="labs.js?v=3684647c0099" defer></script>
   </head>
   <body id="top">
     <svg class="lab-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -74,7 +75,7 @@
         <nav data-ko-label="주 메뉴" aria-label="Main" id="nav">
           <a data-ko="주요 기술" href="#work">Our work</a>
           <a data-ko="AI 리서치" href="#research">AI research</a>
-          <a data-ko="에이전트 지갑" href="#demo">Agent Wallet</a>
+          <a data-ko="에이전트 지갑" href="#agent-wallet">Agent Wallet</a>
           <a data-ko="결제 흐름" href="#flow">Payments</a>
           <a data-ko="프로토콜" href="#acp">Protocols</a>
         </nav>
@@ -189,7 +190,7 @@
             </div>
             <svg class="work-arrow" aria-hidden="true"><use href="#out" /></svg>
           </a>
-          <a href="#flow">
+          <a href="#agent-wallet">
             <svg class="work-icon" aria-hidden="true" viewBox="0 0 52 52">
               <path d="M26 4 46 15V37L26 48 6 37V15Z" fill="#f1f6ff" />
               <path d="M6 15 26 26 46 15M26 26V48M6 37 26 26 46 37M26 4V26" stroke="#8faaf7" />
@@ -198,7 +199,7 @@
             </svg>
             <div>
               <h2 data-ko="에이전트 결제 인프라">Agent Infrastructure</h2>
-              <p data-ko="결제부터 정산까지 확인합니다.">Follow a payment to its recipients.</p>
+              <p data-ko="패스키와 결제 권한을 살펴봅니다.">Explore passkeys and spending limits.</p>
             </div>
             <svg class="work-arrow" aria-hidden="true"><use href="#out" /></svg>
           </a>
@@ -290,6 +291,388 @@
               as 0.
             </p>
           </div>
+        </div>
+      </section>
+      <section id="agent-wallet" aria-labelledby="aw-title" data-step="0">
+        <div class="wrap aw-layout">
+          <div class="aw-copy">
+            <p class="label" data-ko="비수탁 에이전트 지갑">Non-custodial Agent Wallet</p>
+            <h2 id="aw-title" data-ko="지갑은 직접 관리하고">
+              You control what<br /><em data-ko="결제만 맡깁니다">the agent can spend</em>
+            </h2>
+            <p
+              class="aw-lead"
+              data-ko="독자가 기사 한 편에 쓸 금액과 시간을 정합니다. 에이전트는 승인한 범위에서만 새 구간을 결제할 수 있습니다."
+            >
+              Readers set a budget and a time limit for one article. The agent can pay for new sections only
+              within those limits.
+            </p>
+            <div class="aw-options" role="group" aria-label="Wallet controls" data-ko-label="지갑 권한 단계">
+              <button
+                type="button"
+                id="permission-0"
+                aria-controls="access-0"
+                aria-pressed="true"
+                data-ko="패스키"
+              >
+                Passkey
+              </button>
+              <button
+                type="button"
+                id="permission-1"
+                aria-controls="access-1"
+                aria-pressed="false"
+                data-ko="한도 설정"
+              >
+                Limits
+              </button>
+              <button
+                type="button"
+                id="permission-2"
+                aria-controls="access-2"
+                aria-pressed="false"
+                data-ko="세션 키"
+              >
+                Session key
+              </button>
+              <button
+                type="button"
+                id="permission-3"
+                aria-controls="access-3"
+                aria-pressed="false"
+                data-ko="승인 철회"
+              >
+                Revoke
+              </button>
+            </div>
+            <div class="aw-explain" aria-live="polite">
+              <div role="region" aria-labelledby="permission-0" id="access-0">
+                <h3 data-ko="패스키로 지갑을 만듭니다">Create a wallet with a passkey</h3>
+                <p
+                  data-ko="패스키의 공개 키를 스마트 계정에 등록합니다. Debrief Labs는 개인 키를 보관하지 않습니다. 로그인과 결제 승인은 별개입니다."
+                >
+                  Your smart account registers the public key of your passkey. Debrief Labs never holds the
+                  private key. Signing in does not authorize a payment.
+                </p>
+              </div>
+              <div role="region" aria-labelledby="permission-1" id="access-1" hidden>
+                <h3 data-ko="기사마다 금액과 기간을 정합니다">Approve one article at a time</h3>
+                <p
+                  data-ko="열람할 기사와 한도, 유효 시간을 확인하고 패스키로 한 번 승인합니다. 예를 들어 15분 동안 한 구간에 0.02 USDC씩 최대 세 구간까지 허용할 수 있습니다."
+                >
+                  Choose an article, a spending cap and an expiry. For example, one passkey approval can cover
+                  three sections at 0.02 USDC each for up to 15 minutes.
+                </p>
+              </div>
+              <div role="region" aria-labelledby="permission-2" id="access-2" hidden>
+                <h3 data-ko="임시 키가 구간별로 서명합니다">A temporary key signs each request</h3>
+                <p
+                  data-ko="새 구간에서 1.5초간 스크롤을 멈추면 탭의 임시 키가 요청에 서명합니다. 중계 서버가 구간별 네트워크 수수료를 대납하고, 계약이 기한 초과와 중복 결제, 한도 초과를 차단합니다."
+                >
+                  When you pause on a new section for 1.5 seconds, a key in this tab signs a short-lived
+                  request. The relay pays the network fee. The contract rejects expired, duplicate or
+                  over-budget charges.
+                </p>
+              </div>
+              <div role="region" aria-labelledby="permission-3" id="access-3" hidden>
+                <h3 data-ko="추가 결제를 차단합니다">Stop new charges</h3>
+                <p
+                  data-ko="일시정지는 탭에서 새 요청을 멈춥니다. 승인을 철회하려면 USDC 허용액을 0으로 바꾸는 거래에 서명합니다. 철회가 확정되기 전에는 이미 보낸 요청이 처리될 수 있습니다."
+                >
+                  Pausing stops new requests in the tab. To revoke permission, sign a transaction that resets
+                  the USDC allowance to zero. A pending charge can still settle before revocation confirms.
+                </p>
+              </div>
+            </div>
+            <a class="inline" href="#demo" data-ko="기사로 체험하기"
+              >Try the reader <svg aria-hidden="true"><use href="#down" /></svg
+            ></a>
+          </div>
+          <figure class="aw-figure">
+            <svg class="permit-art" viewBox="0 0 620 445" aria-hidden="true">
+              <defs>
+                <linearGradient id="wa-surface" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#5eafff" />
+                  <stop offset=".38" stop-color="#2863ef" />
+                  <stop offset="1" stop-color="#142b87" />
+                </linearGradient>
+                <linearGradient id="wa-edge">
+                  <stop stop-color="#254cbb" />
+                  <stop offset=".5" stop-color="#78d9ff" />
+                  <stop offset="1" stop-color="#263da0" />
+                </linearGradient>
+                <linearGradient id="wa-line">
+                  <stop stop-color="#6cb7ff" />
+                  <stop offset=".53" stop-color="#f6fcff" />
+                  <stop offset="1" stop-color="#9e9bff" />
+                </linearGradient>
+                <radialGradient id="wa-halo">
+                  <stop stop-color="#216bff" stop-opacity=".74" />
+                  <stop offset="1" stop-color="#2264ff" stop-opacity="0" />
+                </radialGradient>
+                <filter id="wa-glow" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="4" />
+                </filter>
+                <g id="circuit" stroke-width="1">
+                  <path d="M24 148V110l12 -12V80" />
+                  <circle cx="24" cy="148" r="1.6" />
+                  <path d="M37 148V105l12 -12V80" />
+                  <circle cx="37" cy="148" r="1.6" />
+                  <path d="M50 148V100l12 -12V80" />
+                  <circle cx="50" cy="148" r="1.6" />
+                  <path d="M63 148V95l12 -12V80" />
+                  <circle cx="63" cy="148" r="1.6" />
+                  <path d="M76 148V90l12 -12V80" />
+                  <circle cx="76" cy="148" r="1.6" />
+                  <path d="M89 148V85l12 -12V80" />
+                  <circle cx="89" cy="148" r="1.6" />
+                  <path d="M102 148V80l12 -12V80" />
+                  <circle cx="102" cy="148" r="1.6" />
+                </g>
+                <g id="wa-plate">
+                  <rect
+                    x="-166"
+                    y="-166"
+                    width="332"
+                    height="332"
+                    rx="26"
+                    fill="url(#wa-edge)"
+                    stroke="#70acff"
+                    stroke-width="1.5"
+                    transform="translate(10 10)"
+                  />
+                  <rect
+                    x="-166"
+                    y="-166"
+                    width="332"
+                    height="332"
+                    rx="26"
+                    fill="#0b205f"
+                    stroke="url(#wa-line)"
+                    stroke-width="2.6"
+                  />
+                  <rect
+                    x="-157"
+                    y="-157"
+                    width="314"
+                    height="314"
+                    rx="21"
+                    stroke="#6498ff"
+                    stroke-width="1"
+                  />
+                  <g stroke="#75c2ff" opacity=".65">
+                    <use href="#circuit" transform="rotate(0)" />
+                    <use href="#circuit" transform="rotate(90)" />
+                    <use href="#circuit" transform="rotate(180)" />
+                    <use href="#circuit" transform="rotate(270)" />
+                  </g>
+                  <rect x="-69" y="-69" width="138" height="138" rx="14" stroke="#9fc8ff" fill="#163abb" />
+                  <rect x="-56" y="-56" width="112" height="112" rx="10" stroke="#61a7ff" />
+                </g>
+                <g id="wa-routes">
+                  <path
+                    d="M16 307H100L162 271H247M10 277H104L195 225H279M47 331H136L233 275M78 353H130L236 293"
+                  />
+                  <circle cx="16" cy="307" r="2" />
+                  <circle cx="10" cy="277" r="2" />
+                  <circle cx="47" cy="331" r="2" />
+                  <circle cx="78" cy="353" r="2" />
+                </g>
+              </defs>
+              <ellipse fill="url(#wa-halo)" cx="310" cy="235" rx="300" ry="205" />
+              <g stroke="#70a9ff" stroke-width="1">
+                <g opacity=".44">
+                  <use href="#wa-routes" />
+                  <use href="#wa-routes" transform="translate(620 0) scale(-1 1)" />
+                </g>
+                <g class="wa-trace" stroke="#81f1ff" stroke-width="2">
+                  <use href="#wa-routes" />
+                  <use href="#wa-routes" transform="translate(620 0) scale(-1 1)" />
+                </g>
+              </g>
+              <g class="wa-deck">
+                <g transform="matrix(.7 .38 -.7 .38 310 294)"><use href="#wa-plate" /></g>
+                <g class="wa-middle">
+                  <g transform="matrix(.7 .38 -.7 .38 310 230)">
+                    <use href="#wa-plate" />
+                    <rect
+                      x="-163"
+                      y="-163"
+                      width="326"
+                      height="326"
+                      rx="24"
+                      fill="#347dff"
+                      opacity=".46"
+                      stroke="#a5d8ff"
+                    />
+                  </g>
+                </g>
+                <g class="wa-top">
+                  <g transform="matrix(.7 .38 -.7 .38 310 160)">
+                    <use href="#wa-plate" />
+                    <rect
+                      x="-165"
+                      y="-165"
+                      width="330"
+                      height="330"
+                      rx="25"
+                      fill="url(#wa-surface)"
+                      stroke="url(#wa-line)"
+                      stroke-width="3"
+                    />
+                    <rect
+                      x="-154"
+                      y="-154"
+                      width="308"
+                      height="308"
+                      rx="20"
+                      stroke="#cbe7ff"
+                      stroke-opacity=".6"
+                    />
+                    <rect
+                      class="wa-edge-light"
+                      x="-160"
+                      y="-160"
+                      width="320"
+                      height="320"
+                      rx="22"
+                      stroke="#8dfeff"
+                      stroke-width="4"
+                    />
+                    <circle r="118" stroke="#bde9ff" stroke-dasharray="2 7" stroke-width="3" />
+                    <circle r="106" stroke="#8fdcff" stroke-width="2" />
+                    <circle r="88" fill="#112777" stroke="#a4e4ff" stroke-width="3" />
+                    <path
+                      d="M-138 -100v-24q0 -14 14 -14h24M138 100v24q0 14 -14 14h-24M-138 100v24q0 14 14 14h24M138 -100v-24q0 -14 -14 -14h-24"
+                      stroke="#c0edff"
+                      stroke-width="3"
+                    />
+                  </g>
+                  <ellipse
+                    cx="310"
+                    cy="162"
+                    rx="77"
+                    ry="42"
+                    fill="#368aff"
+                    filter="url(#wa-glow)"
+                    opacity=".65"
+                  />
+                  <path d="M249 162V90L371 90V162" fill="#60e3ff" opacity=".085" />
+                  <g class="wa-token">
+                    <path
+                      d="M310 38Q341 60 374 61V109Q374 156 310 186Q246 156 246 109V61Q279 60 310 38Z"
+                      stroke="#539bff"
+                      stroke-width="8"
+                      filter="url(#wa-glow)"
+                    />
+                    <path
+                      d="M310 38Q341 60 374 61V109Q374 156 310 186Q246 156 246 109V61Q279 60 310 38Z"
+                      fill="url(#wa-surface)"
+                      stroke="url(#wa-line)"
+                      stroke-width="3"
+                    />
+                    <path
+                      d="M310 49Q340 68 365 69V109Q365 150 310 176Q255 150 255 109V69Q280 68 310 49Z"
+                      stroke="#b4edff"
+                      stroke-width="1.2"
+                      opacity=".74"
+                    />
+                    <g stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                      <g class="wa-glyph wa-key">
+                        <circle cx="296" cy="100" r="12" />
+                        <path
+                          d="M276 131Q276 114 296 114Q316 114 316 131M331 105V135M331 124H338M331 131H336"
+                        />
+                        <circle cx="331" cy="96" r="9" />
+                      </g>
+                      <g class="wa-glyph wa-limit">
+                        <path d="M281 94H339M281 112H339M281 130H339" />
+                        <g fill="#2860ed">
+                          <circle cx="299" cy="94" r="6" />
+                          <circle cx="322" cy="112" r="6" />
+                          <circle cx="305" cy="130" r="6" />
+                        </g>
+                      </g>
+                      <g class="wa-glyph wa-ticket"><path d="M284 115 303 132 337 92" /></g>
+                      <g class="wa-glyph wa-lock">
+                        <rect x="287" y="106" width="46" height="31" rx="6" />
+                        <path d="M296 106V96a14 14 0 0 1 28 0v10M310 119v6" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </svg>
+            <figcaption>
+              <div>
+                <span data-ko="지갑 소유 확인">Wallet owner</span
+                ><strong data-ko="WebAuthn · P-256">WebAuthn · P-256</strong>
+              </div>
+              <div hidden>
+                <span data-ko="승인 예시">Example permission</span
+                ><strong data-ko="0.06 USDC · 15분">0.06 USDC · 15 min</strong>
+              </div>
+              <div hidden>
+                <span data-ko="구간 요청 유효 시간">Request lifetime</span
+                ><strong data-ko="최대 45초">Up to 45 seconds</strong>
+              </div>
+              <div hidden>
+                <span data-ko="철회 확정 후 허용액">Allowance after revocation</span
+                ><strong data-ko="0.00 USDC">0.00 USDC</strong>
+              </div>
+            </figcaption>
+          </figure>
+          <details class="aw-technical">
+            <summary data-ko="지갑의 기술 구조와 검증 범위">Wallet architecture and test coverage</summary>
+            <dl>
+              <div>
+                <dt data-ko="패스키와 스마트 계정">Passkey and smart account</dt>
+                <dd
+                  data-ko="P-256 패스키 공개 키를 Coinbase 스마트 계정의 소유자로 등록합니다. 서비스는 패스키 개인 키를 보관하지 않습니다. 한도 승인과 철회는 이용자가 서명한 ERC-4337 UserOperation으로 처리합니다."
+                >
+                  A P-256 passkey is the owner of a Coinbase smart account. The service never holds the
+                  passkey’s private key. The user signs an ERC-4337 UserOperation to approve or revoke
+                  spending.
+                </dd>
+                <dd>
+                  <a href="https://www.w3.org/TR/webauthn-3/">WebAuthn ↗</a
+                  ><a href="https://github.com/coinbase/smart-wallet">Coinbase Smart Wallet ↗</a
+                  ><a href="https://eips.ethereum.org/EIPS/eip-4337">ERC-4337 ↗</a>
+                </dd>
+              </div>
+              <div>
+                <dt data-ko="기사별 스마트 계약">Per-article contract</dt>
+                <dd
+                  data-ko="ERC-20 승인은 전용 계약이 쓸 수 있는 USDC 금액을 정합니다. Debrief Labs의 ReadingPass 계약이 기사 식별값과 허용 구간, 만료 시각을 확인하고 같은 구간의 재결제를 막습니다."
+                >
+                  An ERC-20 allowance caps how much USDC the contract can spend. Debrief Labs’ ReadingPass
+                  contract enforces the article identifier, allowed sections and expiry, and prevents charging
+                  twice for a section.
+                </dd>
+                <dd><a href="https://eips.ethereum.org/EIPS/eip-20#approve">ERC-20 ↗</a></dd>
+              </div>
+              <div>
+                <dt data-ko="세션 키와 중계 서버">Session key and relay</dt>
+                <dd
+                  data-ko="메모리에만 둔 임시 키가 기사, 구간, 주문 번호, 기한을 묶어 서명합니다. 계약은 지정된 중계 서버와 유효한 서명을 모두 확인합니다. 탭을 새로고침하면 키가 사라지지만 온체인 승인은 별도로 철회해야 합니다."
+                >
+                  An in-memory key signs the article, section, order reference and deadline. The contract
+                  requires both the designated relay and a valid signature. Reloading clears the key. On-chain
+                  revocation is a separate action.
+                </dd>
+              </div>
+              <div>
+                <dt data-ko="검증 범위">Test coverage</dt>
+                <dd
+                  data-ko="패스키 승인부터 구간 결제까지는 Base Sepolia를 복제한 환경에서 시험했습니다. 공개 테스트넷의 정산은 별도 테스트 지갑으로 검증했습니다. 이 페이지의 체험에서는 서명이나 송금이 발생하지 않습니다."
+                >
+                  We tested passkey approval and section payments on a local fork of Base Sepolia. A separate
+                  test wallet verified settlement on the public testnet. This page simulates reading without
+                  signatures or transfers.
+                </dd>
+              </div>
+            </dl>
+          </details>
         </div>
       </section>
       <section class="demo" id="demo">
@@ -479,9 +862,7 @@
               Set a limit and an expiry for one article. A temporary key in your tab signs each request. You
               can pause or revoke access at any time.
             </p>
-            <p>
-              <a href="#receipts" data-ko="테스트 거래 기록 보기 ↓">Inspect the testnet receipts ↓</a>
-            </p>
+            
           </details>
         </div>
       </section>
@@ -622,9 +1003,7 @@
           <div>
             <small data-ko="테스트 정산액">Test funds settled</small><strong>0.06 <span>USDC</span></strong>
           </div>
-          <a data-ko="거래 기록 보기" class="inline" href="#receipts"
-            >View receipts <svg aria-hidden="true"><use href="#out" /></svg
-          ></a>
+          
         </div>
       </div>
       <section id="revenue" class="wrap split">
@@ -643,9 +1022,7 @@
               <span><span class="labs-key">Debrief Labs</span><b>20%</b></span>
             </figcaption>
           </figure>
-          <a data-ko="Base Sepolia 거래 3건 보기" class="inline" href="#receipts"
-            >View 3 Base Sepolia receipts <svg aria-hidden="true"><use href="#out" /></svg
-          ></a>
+          
         </div>
         <form class="calc" aria-labelledby="calc-title">
           <div class="box-top">
@@ -1091,7 +1468,7 @@
             <span
               data-ko="세 프로토콜은 연구 단계입니다. |에는 Debrief Labs의 별도 스마트 계약을 사용했습니다."
               >We’re studying these protocols. Our
-              <a data-ko="Base Sepolia 테스트" href="#receipts">Base Sepolia tests</a> use a separate
+              <a data-ko="Base Sepolia 테스트" href="#flow">Base Sepolia tests</a> use a separate
               Debrief Labs contract.</span
             >
           </aside>
@@ -1126,8 +1503,8 @@
                   </svg>
                   <span lang="en">Print profile</span><span lang="ko" hidden>회사 소개 인쇄</span>
                 </button>
-                <a class="inline kit-jump" href="#media-kit" data-ko="로고 미디어 키트"
-                  >Logo media kit <svg aria-hidden="true"><use href="#down" /></svg
+                <a class="inline kit-jump" data-site-link href="media-kit/" data-ko="로고 미디어 키트"
+                  >Logo media kit <svg aria-hidden="true"><use href="#arrow" /></svg
                 ></a>
               </div>
             </div>
@@ -1175,10 +1552,10 @@
                   이용자가 승인한 한도 안에서 결제하는 비수탁 지갑을 연구합니다. Base Sepolia 테스트넷에서 한
                   번의 승인으로 세 건의 결제와 총 0.06 테스트 USDC의 분배를 확인했습니다.
                 </p>
-                <a class="inline" href="#receipts"
-                  ><span lang="en">Inspect the test receipts</span
-                  ><span lang="ko" hidden>테스트 거래 기록 보기</span
-                  ><svg aria-hidden="true"><use href="#out" /></svg
+                <a class="inline" href="#agent-wallet"
+                  ><span lang="en">Explore wallet infrastructure</span
+                  ><span lang="ko" hidden>지갑 인프라 살펴보기</span
+                  ><svg aria-hidden="true"><use href="#arrow" /></svg
                 ></a>
               </article>
             </div>
@@ -1197,150 +1574,14 @@
           </div>
         </div>
       </section>
-      <section id="media-kit" aria-labelledby="kit-title">
-        <div class="wrap">
-          <div class="kit-header">
-            <div>
-              <p class="label label-blue" data-ko="브랜드 자료">Brand assets</p>
-              <h2 id="kit-title" data-ko="로고 미디어 키트">Logo media kit</h2>
-              <p data-ko="디자인 작업에는 SVG를, 문서와 발표 자료에는 투명 배경 PNG를 사용하세요.">
-                Use SVG for design work and transparent PNG for slides and documents.
-              </p>
-            </div>
-            <a
-              class="btn primary kit-zip"
-              download
-              href="assets/media-kit/debrief-labs-media-kit.zip"
-              data-ko="전체 다운로드"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
-              </svg>
-              Download all <span>ZIP</span>
-            </a>
-          </div>
-          <div class="kit-list">
-            <figure class="kit-item">
-              <div class="kit-sample kit-primary">
-                <img
-                  src="assets/media-kit/debrief-labs-primary.svg"
-                  alt="Debrief Labs"
-                  width="221"
-                  height="40"
-                  loading="lazy"
-                />
-              </div>
-              <figcaption>
-                <strong data-ko="기본 로고">Primary logo</strong>
-                <a
-                  href="assets/media-kit/debrief-labs-primary.svg"
-                  download
-                  aria-label="Download primary logo as SVG"
-                  data-ko-label="밝은 배경용 로고 SVG 다운로드"
-                  >SVG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-                <a
-                  href="assets/media-kit/debrief-labs-primary.png"
-                  download
-                  aria-label="Download primary logo as PNG"
-                  data-ko-label="밝은 배경용 로고 PNG 다운로드"
-                  >PNG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-              </figcaption>
-            </figure>
-            <figure class="kit-item">
-              <div class="kit-sample kit-reverse">
-                <img
-                  src="assets/media-kit/debrief-labs-reverse.svg"
-                  alt="Debrief Labs"
-                  width="221"
-                  height="40"
-                  loading="lazy"
-                />
-              </div>
-              <figcaption>
-                <strong data-ko="어두운 배경용 로고">Reversed logo</strong>
-                <a
-                  href="assets/media-kit/debrief-labs-reverse.svg"
-                  download
-                  aria-label="Download reversed logo as SVG"
-                  data-ko-label="어두운 배경용 로고 SVG 다운로드"
-                  >SVG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-                <a
-                  href="assets/media-kit/debrief-labs-reverse.png"
-                  download
-                  aria-label="Download reversed logo as PNG"
-                  data-ko-label="어두운 배경용 로고 PNG 다운로드"
-                  >PNG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-              </figcaption>
-            </figure>
-            <figure class="kit-item">
-              <div class="kit-sample kit-symbol">
-                <img
-                  src="assets/media-kit/debrief-labs-symbol.svg"
-                  alt="Debrief Labs"
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                />
-              </div>
-              <figcaption>
-                <strong data-ko="심볼">Symbol</strong>
-                <a
-                  href="assets/media-kit/debrief-labs-symbol.svg"
-                  download
-                  aria-label="Download symbol as SVG"
-                  data-ko-label="심볼 SVG 다운로드"
-                  >SVG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-                <a
-                  href="assets/media-kit/debrief-labs-symbol.png"
-                  download
-                  aria-label="Download symbol as PNG"
-                  data-ko-label="심볼 PNG 다운로드"
-                  >PNG<svg aria-hidden="true"><use href="#down" /></svg
-                ></a>
-              </figcaption>
-            </figure>
-          </div>
-          <div class="kit-details">
-            <p
-              data-ko="전체 키트에는 흑백 로고, 프로필 이미지, 공유용 이미지와 한·영 사용 안내도 포함됩니다."
-            >
-              The full kit also includes monochrome logos, a profile image, a social card and usage notes in
-              English and Korean.
-            </p>
-            <a
-              class="inline"
-              href="assets/media-kit/debrief-labs-social.png"
-              target="_blank"
-              rel="noopener"
-              data-ko="공유 이미지 미리보기"
-              >Preview social card <svg aria-hidden="true"><use href="#out" /></svg
-            ></a>
-          </div>
-        </div>
-      </section>
       
-    <section class="try-labs" id="receipts">
-      <div class="wrap">
-        <div>
-          <p class="label">Base Sepolia</p>
-          <h2 data-ko="테스트 거래 기록을 확인하세요">Check the receipts</h2>
-          <p data-ko="구간당 테스트용 USDC 0.02개를 결제했습니다. BaseScan에서 발행사에 80%, Debrief Labs에 20%가 정산된 내역을 확인하세요.">Each section cost 0.02 test USDC. Open a receipt on BaseScan to see the publisher’s 80% and Debrief Labs’ 20%.</p>
-        </div>
-        <div class="receipt-links"><a class="btn" data-ko="1구간 ↗" href="https://sepolia.basescan.org/tx/0x761cd22a9d26522c4d2e445a685e80282df2450be675b5a5229bec83a04651ea" target="_blank" rel="noopener noreferrer">Section 1 ↗</a><a class="btn" data-ko="2구간 ↗" href="https://sepolia.basescan.org/tx/0xbf75871e00b1f0123b49cd6f6fb33264ef161a77c9db266a9572a45d3d6c37f3" target="_blank" rel="noopener noreferrer">Section 2 ↗</a><a class="btn" data-ko="3구간 ↗" href="https://sepolia.basescan.org/tx/0xf1a24e07fbd03079854a723508f56c91cc37f17f762d157974b252b79179eee2" target="_blank" rel="noopener noreferrer">Section 3 ↗</a></div>
-      </div>
-    </section>
     </main>
     <footer>
       <div class="wrap">
         <a class="brand" href="#top"
           ><svg aria-hidden="true"><use href="#mark" /></svg>Debrief Labs</a
         >
-        <a href="#media-kit" data-ko="로고 미디어 키트">Logo media kit</a>
+        <a data-site-link href="media-kit/" data-ko="로고 미디어 키트">Logo media kit</a>
         <a data-ko="맨 위로 ↑" href="#top">Back to top ↑</a>
       </div>
     </footer>
