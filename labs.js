@@ -355,9 +355,10 @@ function opticalTools(g) {
   }
   return { gradient, halo, dot, stroke, coin, surface, ring }
 }
-function initProtocolScene(panel) {
-  const field = el('acp')
+function initPaymentScene(panel) {
+  const field = panel.closest('.protocol-band')
   const scene = panel.dataset.scene
+  const wallet = scene === 'wallet'
   const canvas = panel.querySelector('canvas')
   const g = canvas.getContext('2d')
   const toggle = panel.querySelector('.scene-toggle')
@@ -452,7 +453,8 @@ function initProtocolScene(panel) {
     const lift = 1 - i
     const pulse = sin(PI * progress) ** 2
     const gap = stage === 1 ? pulse * 19 : stage === 2 ? -pulse * 28 : stage === 3 ? pulse * 13 : 0
-    const z = lift * (77 - 23 * scroll + gap) + 7 * sin(time * 1.23 + i * 0.51) + lift * y * 8
+    const z = wallet ? 0 : lift * (77 - 23 * scroll + gap) + 7 * sin(time * 1.23 + i * 0.51) + lift * y * 8
+    const centerY = wallet ? walletHeight(i) : 290 + scroll * 32 + y * (15 - i * 4)
     const d = 153 + i * 2
     const dark = i === 2
     const depth = dark ? 18 : i === 1 ? 10 : 9
@@ -463,7 +465,7 @@ function initProtocolScene(panel) {
         2 * b,
         2 * a * tilt,
         2 * (372 + x * (25 - i * 8)),
-        2 * (290 + scroll * 32 + y * (15 - i * 4) - v),
+        2 * (centerY - v),
       )
     g.save()
     plane(z - depth)
@@ -516,7 +518,8 @@ function initProtocolScene(panel) {
         )
       g.rotate(PI / 2)
     }
-    if (i === 0) {
+    if (wallet && i === 0) emitter()
+    else if (i === 0) {
       article()
       const scan = -126 + 252 * progress
       const beam = gradient(scan - 44, 0, scan + 3, 0, ['#c5efff00', '#81f3ff33', '#d6ffffbe'])
@@ -687,6 +690,16 @@ function initProtocolScene(panel) {
         ],
         '#edffff',
         7,
+      )
+    } else if (kind === 'revoked') {
+      ring(0, 0, 22, 22, '#f5fbff', 5)
+      stroke(
+        [
+          [-15, -15],
+          [15, 15],
+        ],
+        '#f5fbff',
+        5,
       )
     } else if (kind === 'key') {
       ring(-9, -9, 12, 12, '#fff', 5.5)
@@ -1084,13 +1097,207 @@ function initProtocolScene(panel) {
       g.restore()
     }
   }
+  // The wallet stays anchored to the same projected chip as the quote. Its light
+  // column, shield and travelling signature all follow the top plate.
+  const weights = [1, 0, 0, 0]
+  const shield =
+    wallet &&
+    new Path2D(
+      'M0 -119 C33 -96 69 -86 103 -80 L103 -9 Q103 74 0 123 Q-103 74 -103 -9 L-103 -80 C-69 -86 -33 -96 0 -119 Z',
+    )
+  const fingerprint =
+    wallet &&
+    new Path2D(
+      'M-44 -22 C-24 -66 37 -58 47 -14 M-52 9 C-49 -2 -50 -6 -49 -10 M-40 25 C-35 15 -38 -1 -34 -12 C-24 -46 32 -46 35 -2 Q36 18 45 27 M-28 38 C-19 20 -26 -1 -18 -12 C-6 -29 18 -21 20 -1 Q21 28 34 39 M-15 48 C0 18 -14 -5 0 -6 C11 -6 0 20 21 50 M-1 52 L3 38 M49 0 L52 11',
+    )
+  const keyShape = wallet && new Path2D('M-8 -5 L-52 39 V54 H-32 V41 H-18 V28 H-6 L6 16 A36 36 0 1 0 -8 -5 Z')
+  function blendWallet(target, amount = 1) {
+    weights.forEach((w, i) => {
+      weights[i] = w + (Number(i === target) - w) * amount
+    })
+  }
+  function walletHeight(i) {
+    const gap = 48 + weights[1] * 7 + weights[2] * 4 - weights[3] * 16 - 8 * scroll
+    return 310 + 13 * scroll + y * (13 - i * 4) + gap * i + 6 * sin(time * 1.25 - i * 0.48)
+  }
+  function emitter() {
+    for (const r of [117, 105, 90, 68]) {
+      ring(0, 0, r, r, r === 105 ? '#cefbff' : '#9fdaff99', r === 105 ? 2.8 : 1.5)
+    }
+    for (let n = 0; n < 72; n++) {
+      const a = (n * TAU) / 72
+      const r = n % 6 ? 121 : 126
+      stroke(
+        [
+          [114 * cos(a), 114 * sin(a)],
+          [r * cos(a), r * sin(a)],
+        ],
+        '#c3f6ffbc',
+        2,
+      )
+    }
+    for (let i = 0; i < 3; i++) {
+      const start = (i * TAU) / 3 + time * 0.55
+      ring(0, 0, 96, 96, '#98fbff', 4, start, start + 0.91)
+    }
+    halo(0, 0, 100, '61,229,255', 0.88)
+    glyph(-24, -22, 48)
+  }
+  function walletSymbol(index, p) {
+    g.strokeStyle = '#f5feff'
+    g.fillStyle = '#f5feff'
+    g.shadowColor = '#63e7ff'
+    g.shadowBlur = 12
+    g.lineWidth = 5
+    if (index === 0) {
+      g.stroke(fingerprint)
+      const line = -65 * cos(p * TAU)
+      g.globalAlpha *= 0.72 * sin(p * PI) ** 2
+      g.fillStyle = gradient(0, line - 28, 0, line, ['#64eaff00', '#81ffff78'])
+      g.fillRect(-61, line - 28, 122, 28)
+      trace(-61, line, 122, '#edffff', 2.6)
+    } else if (index === 1) {
+      // Three arcs correspond to the three approved sections, each worth 0.02 USDC.
+      const fill = smooth(clamp(p * 2.45))
+      for (let i = 0; i < 3; i++) {
+        const start = (i * TAU) / 3 - PI / 2 + 0.095
+        ring(0, 0, 64, 64, '#94c5ff70', 7, start, start + 1.9)
+        if (3 * fill > i) ring(0, 0, 64, 64, '#b8ffff', 7, start, start + 1.9 * clamp(3 * fill - i))
+      }
+      g.textAlign = 'center'
+      g.font = '650 41px Lab, sans-serif'
+      g.fillText('0.06', 0, 6)
+      g.font = '600 17px Lab, sans-serif'
+      g.fillText('USDC', 0, 30)
+    } else if (index === 2) {
+      g.translate(0, -3)
+      g.rotate(-0.2 * sin(p * PI * 2) ** 2)
+      g.lineWidth = 8
+      g.stroke(keyShape)
+      ring(31, -26, 7, 7, '#f5feff', 6)
+    } else {
+      const lift = 21 * (1 - smooth(clamp(p * 3.4)))
+      g.lineWidth = 8
+      g.beginPath()
+      g.moveTo(-28, -6)
+      g.lineTo(-28, -19 - lift)
+      g.arc(0, -19 - lift, 28, PI, TAU)
+      g.lineTo(28, -6 - lift)
+      g.stroke()
+      surface(-43, -9, 86, 62, 11, '#ecfeff')
+      dot(0, 16, 9, '#1542b3')
+      stroke(
+        [
+          [0, 17],
+          [0, 31],
+        ],
+        '#1542b3',
+        7,
+      )
+    }
+  }
+  function walletScene(a, b, tilt) {
+    for (let i = 2; i >= 0; i--) drawLayer(i, a, b, tilt)
+    const cx = 372 + 25 * x
+    const cy = walletHeight(0)
+    const lift = 142 + 7 * weights[1] + 4 * sin(time * 1.33) - 17 * weights[3]
+    g.save()
+    g.translate(cx, cy)
+    const light = gradient(0, -145, 0, 12, ['#5adfff00', '#7bddff21', '#7effff85'])
+    g.globalAlpha = 1 - 0.8 * weights[3]
+    for (let i = 0; i < 32; i++) {
+      const angle = (i * TAU) / 32 + time * 0.28
+      const u = 84 * cos(angle),
+        v = 33 * sin(angle)
+      stroke(
+        [
+          [u, v],
+          [u * 0.8, v - 149],
+        ],
+        light,
+        1.65,
+      )
+    }
+    ring(0, 0, 84, 33, '#acffffc2', 2)
+    halo(0, -28, 115, '104,245,255', 0.5)
+    g.restore()
+    // A single, beveled security seal persists when the selected permission changes.
+    g.save()
+    g.translate(cx + 9 * x, cy - lift)
+    g.transform(0.97 - 0.035 * x, -0.06 + 0.08 * x, 0.015 + 0.04 * y, 1, 0, 0)
+    halo(0, 5, 183, '44,127,255', 0.64)
+    const side = gradient(0, -110, 0, 124, ['#bff8ff', '#557cff', '#2645bf', '#87caff', '#2d52d1', '#b1f1ff'])
+    g.fillStyle = side
+    for (let n = 12; n > 0; n -= 1.5) {
+      g.save()
+      g.translate(n, n * 0.39)
+      g.fill(shield)
+      g.restore()
+    }
+    g.fillStyle = gradient(-79, -104, 78, 100, ['#9deeff', '#397dff', '#1541c0', '#1c257f', '#5c72fa'])
+    g.fill(shield)
+    g.strokeStyle = '#defaff'
+    g.lineWidth = 3
+    g.stroke(shield)
+    g.save()
+    g.scale(0.91, 0.91)
+    g.fillStyle = gradient(-66, -106, 60, 93, ['#508ffc', '#1e58da', '#133390', '#101f66'])
+    g.fill(shield)
+    g.strokeStyle = '#8cedff'
+    g.lineWidth = 1.6
+    g.stroke(shield)
+    g.clip(shield)
+    const glint = 152 * sin(time * 0.73 + x)
+    g.fillStyle = gradient(glint - 75, 25, glint + 50, -36, ['#b9eaff00', '#cbfaff30', '#e4ffff05'])
+    g.fillRect(-110, -115, 220, 245)
+    g.restore()
+    for (const [i, weight] of weights.entries()) {
+      if (weight < 0.002) continue
+      g.save()
+      g.globalAlpha = weight
+      const scale = 0.82 + 0.18 * weight
+      g.scale(scale, scale)
+      walletSymbol(i, i === stage ? progress : 1)
+      g.restore()
+    }
+    g.restore()
+    orbit(true)
+    // The same foreground route carries the key, the approved budget and a signed request.
+    const angle = 2.42 + 0.075 * sin(time * 0.92) - 0.13 * scroll - 0.24 * weights[2] + 0.19 * weights[3]
+    const tx = 370 + 308 * cos(angle) + x * 9
+    const ty = 290 + 128 * sin(angle) - 91 * cos(angle) + y * 8
+    const pulse = (progress * 2) % 1
+    if (stage === 2) {
+      g.save()
+      g.globalAlpha = weights[2] * sin(pulse * PI) ** 2
+      for (let n = 0; n < 23; n++) {
+        const t = clamp(pulse * 1.24 - n * 0.011)
+        const u = cx + (tx - cx) * t,
+          v = cy + (ty - cy) * t + 46 * sin(t * PI)
+        halo(u, v, 14, '98,230,255', 0.28 * (1 - n / 23))
+        dot(u, v, 3 - n / 10, '#d9ffff')
+      }
+      g.restore()
+    }
+    for (const [i, weight] of weights.entries()) {
+      if (weight < 0.002) continue
+      g.save()
+      g.globalAlpha = weight
+      g.translate(tx, ty - 15 * (1 - weight))
+      const k = 0.66 + 0.34 * weight
+      g.scale(k, k)
+      if (i === 1) coin(0, 0, time)
+      else medallion(0, 0, 47, ['key', null, 'verified', 'revoked'][i], -0.11 + 0.09 * sin(time))
+      g.restore()
+    }
+  }
   function draw() {
     if (!g) return
     g.setTransform(2, 0, 0, 2, 0, 0)
     g.clearRect(0, 0, 740, 580)
     g.lineCap = g.lineJoin = 'round'
     const angle = 0.716 + x * 0.154 + scroll * 0.35 + 0.035 * sin(time * 0.48)
-    const tilt = 0.548 + y * 0.068 - scroll * 0.059
+    const tilt = (wallet ? 0.51 : 0.548) + y * 0.068 - scroll * 0.059
     const a = cos(angle),
       b = sin(angle)
     for (let n = 0; n < 70; n++) {
@@ -1126,6 +1333,7 @@ function initProtocolScene(panel) {
     }
     g.restore()
     orbit(false)
+    if (wallet) return walletScene(a, b, tilt)
     if (scene === 'report') return reportScene()
     if (scene === 'subscription') return subscriptionScene()
     for (let i = 2; i >= 0; i--) drawLayer(i, a, b, tilt)
@@ -1158,11 +1366,15 @@ function initProtocolScene(panel) {
     coin(tx, ty, time * 0.93 + scroll * 3)
   }
   const steps = [...panel.querySelectorAll('.scene-controls li button')]
-  const copy = [...panel.querySelectorAll('.scene-copy p')]
+  const copy = steps.map((step) =>
+    el(step.getAttribute('aria-controls') || step.getAttribute('aria-describedby')),
+  )
   const code = panel.querySelector('.scene-code span')
-  const animationName = (scene === 'quote' ? 'x402' : scene) + ' animation'
-  const sceneName = { quote: 'x402', report: '보고서 의뢰', subscription: '구독' }[scene]
-  const duration = 3.2
+  const animationName = ({ quote: 'x402', wallet: 'Agent Wallet' }[scene] ?? scene) + ' animation'
+  const sceneName = { quote: 'x402', wallet: '에이전트 지갑', report: '보고서 의뢰', subscription: '구독' }[
+    scene
+  ]
+  const duration = wallet ? 7 : 3.2
   let stage = 0,
     progress = 0
   const smooth = (n) => n * n * (3 - 2 * n)
@@ -1179,6 +1391,7 @@ function initProtocolScene(panel) {
       step.setAttribute('aria-pressed', String(i === j))
       copy[j].hidden = i !== j
     })
+    if (wallet && !active()) blendWallet(i)
     if (manual && !active()) {
       progress = 0.5
       intensity[1] = i === 2 ? 1 : 0.82
@@ -1186,7 +1399,21 @@ function initProtocolScene(panel) {
     }
     paint()
   }
-  steps.forEach((button, i) => (button.onclick = () => select(i, true)))
+  steps.forEach((button, i) => {
+    button.onclick = () => select(i, true)
+    button.onkeydown = (event) => {
+      const next = {
+        ArrowRight: (i + 1) % steps.length,
+        ArrowLeft: (i + steps.length - 1) % steps.length,
+        Home: 0,
+        End: steps.length - 1,
+      }[event.key]
+      if (next === undefined) return
+      event.preventDefault()
+      steps[next].focus({ preventScroll: true })
+      select(next, true)
+    }
+  })
   function track() {
     const rect = canvas.getBoundingClientRect()
     targetScroll = clamp(
@@ -1204,6 +1431,10 @@ function initProtocolScene(panel) {
       x += (aimX - x) * ease
       y += (aimY - y) * ease
       scroll += (targetScroll - scroll) * (1 - Math.exp(-dt / 100))
+      if (wallet) {
+        // Blend from the current pose, including rapid manual changes between non-adjacent steps.
+        blendWallet(stage, 1 - Math.exp(-dt / 190))
+      }
       intensity[0] += ((stage === 1 ? 0.66 : 1) - intensity[0]) * ease
       intensity[1] += ((stage === 2 ? 1 : 0.8) - intensity[1]) * ease
       field.style.setProperty('--drift', (scroll * 32).toFixed(2) + 'px')
@@ -1218,6 +1449,7 @@ function initProtocolScene(panel) {
     frame = 0
     toggle.hidden = motion.matches
     if (motion.matches) {
+      if (wallet) blendWallet(stage)
       aimX = aimY = x = y = scroll = time = 0
       field.style.removeProperty('--drift')
       field.style.removeProperty('--mx')
@@ -1273,10 +1505,13 @@ function initProtocolScene(panel) {
       field.style.removeProperty('--my')
     }
   })
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    schedule()
-  }).observe(canvas)
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting && (!wallet || entry.intersectionRatio >= 0.35)
+      schedule()
+    },
+    { threshold: wallet ? 0.35 : 0 },
+  ).observe(canvas)
   new MutationObserver(() => {
     if (panel.hidden) {
       field.style.removeProperty('--mx')
@@ -1298,7 +1533,7 @@ function initProtocolScene(panel) {
   toggle.hidden = motion.matches
   if (!panel.hidden) select(0)
 }
-document.querySelectorAll('.protocol-case').forEach(initProtocolScene)
+document.querySelectorAll('[data-scene]').forEach(initPaymentScene)
 // A short entrance and one motion per change. Data stays in the HTML even without canvas.
 function illustration(id, draw) {
   const canvas = el(id)
@@ -2401,55 +2636,3 @@ el('print-profile').addEventListener('click', () => {
   window.print()
 })
 window.addEventListener('afterprint', () => document.body.classList.remove('print-brief'))
-
-// The public wallet tour only explains permissions. It never handles keys or sends requests.
-function initWalletTour() {
-  const section = el('agent-wallet')
-  const options = [...section.querySelectorAll('.aw-options button')]
-  const figure = section.querySelector('.aw-figure')
-  const captions = [...figure.querySelectorAll('figcaption > div')]
-  function selectStep(index) {
-    section.dataset.step = String(index)
-    options.forEach((button, i) => {
-      const selected = i === index
-      button.setAttribute('aria-pressed', String(selected))
-      el(button.getAttribute('aria-controls')).hidden = !selected
-      captions[i].hidden = !selected
-    })
-    if (!motion.matches) {
-      for (const animation of figure.getAnimations({ subtree: true })) {
-        if (animation.animationName === 'wa-route' || animation.animationName === 'wa-orbit')
-          animation.currentTime = 0
-      }
-    }
-  }
-  options.forEach((button, i) => {
-    button.onclick = () => selectStep(i)
-    button.onkeydown = (event) => {
-      const next = {
-        ArrowRight: (i + 1) % options.length,
-        ArrowLeft: (i + options.length - 1) % options.length,
-        Home: 0,
-        End: options.length - 1,
-      }[event.key]
-      if (next === undefined) return
-      event.preventDefault()
-      options[next].focus({ preventScroll: true })
-      selectStep(next)
-    }
-  })
-  new IntersectionObserver(([entry]) => figure.classList.toggle('in-view', entry.isIntersecting), {
-    threshold: 0.2,
-  }).observe(figure)
-  figure.addEventListener('pointermove', (event) => {
-    if (motion.matches || event.pointerType === 'touch') return
-    const rect = figure.getBoundingClientRect()
-    figure.style.setProperty('--wallet-x', ((event.clientX - rect.left) / rect.width - 0.5) * 17 + 'px')
-    figure.style.setProperty('--wallet-y', ((event.clientY - rect.top) / rect.height - 0.5) * 12 + 'px')
-  })
-  figure.addEventListener('pointerleave', () => {
-    figure.style.removeProperty('--wallet-x')
-    figure.style.removeProperty('--wallet-y')
-  })
-}
-initWalletTour()

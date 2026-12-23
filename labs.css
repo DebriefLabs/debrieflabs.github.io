@@ -3223,7 +3223,8 @@ details p,
 .protocol-band:after {
   background: radial-gradient(420px circle at var(--mx, 72%) var(--my, 45%), #5795ff1f, transparent 86%);
 }
-.protocol-copy h2 em {
+.protocol-copy h2 em,
+#aw-title em {
   color: #9cbfff;
   font: inherit;
   letter-spacing: inherit;
@@ -3308,13 +3309,13 @@ details p,
   background: currentColor;
   box-shadow: 0 0 10px currentColor;
 }
-.protocol-case[data-step='1'] .scene-code {
+[data-scene][data-step='1'] .scene-code {
   color: var(--violet);
 }
-.protocol-case[data-step='2'] .scene-code {
+[data-scene][data-step='2'] .scene-code {
   color: var(--cyan);
 }
-.protocol-case[data-step='3'] .scene-code {
+[data-scene][data-step='3'] .scene-code {
   color: #79f4cf;
 }
 .scene-controls {
@@ -4377,92 +4378,66 @@ footer a[data-site-link]:not(.brand) {
 }
 
 /* The wallet diagram explains the prototype without creating credentials or requesting signatures. */
-#agent-wallet {
-  --blue: var(--ice);
-  --text: #b9cce6;
-  position: relative;
-  isolation: isolate;
-  color: #f4f8ff;
-  background:
-    radial-gradient(ellipse 42% 65% at 72% 42%, #102d6e 0%, #0b1d44 48%, transparent 97%), var(--navy);
-  overflow: clip;
-}
-#agent-wallet::before {
-  content: '';
-  z-index: -1;
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(28deg, #619dff24 0 1px, transparent 1px 36px),
-    repeating-linear-gradient(-28deg, #619dff24 0 1px, transparent 1px 36px);
-  mask-image: radial-gradient(ellipse 42% 55% at 73% 45%, black 16%, transparent);
-}
+/* The illustration and the four controls share an axis. Reserve the tallest description
+   across all steps so the control row stays level with the reader link. */
 .aw-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 54fr);
+  grid-template-areas:
+    'intro art'
+    'detail art'
+    'reader controls'
+    'technical technical';
+  grid-template-rows: 1fr auto auto auto;
   column-gap: 6%;
-  row-gap: clamp(32px, 3vw, 48px);
-  padding-block: clamp(54px, 5.4vw, 86px) 24px;
+  padding-block: clamp(48px, 4.6vw, 76px) 20px;
+  align-items: center;
+}
+.aw-copy {
+  grid-area: intro;
+  align-self: end;
 }
 .aw-copy .label,
-.aw-copy .inline,
+.aw-try,
 .aw-technical dd a {
   color: var(--ice);
 }
 #aw-title {
-  font-size: clamp(35px, 3.75vw, 55px);
-  line-height: 1.1;
-  letter-spacing: -0.048em;
-  margin-block: 19px;
-}
-#aw-title em {
-  font-style: normal;
-  color: var(--ice);
-  background: linear-gradient(110deg, #82c1ff, #c2d7ff 65%, #b2acff);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-html:lang(ko) #aw-title {
-  line-height: 1.21;
+  font-size: clamp(32px, 3.54vw, 52px);
+  margin-block: 18px 16px;
 }
 .aw-lead {
-  font-size: clamp(16px, 1.3vw, 19px);
-  line-height: 1.65;
+  font-size: clamp(16px, 1.27vw, 18px);
+  line-height: 1.6;
   max-width: 46ch;
+  text-wrap: balance;
 }
-.aw-options {
-  display: flex;
-  gap: clamp(16px, 2.1vw, 34px);
-  border-bottom: 1px solid #334566;
-  margin: 24px 0;
+.aw-figure {
+  grid-area: art;
+  width: 100%;
+  margin: 0;
 }
-.aw-options button {
-  min-height: 50px;
-  position: relative;
-  color: #aabbd6;
-  font-weight: 560;
-  font-size: clamp(14px, 1.19vw, 17px);
+.aw-figure .scene-code {
+  top: 6%;
+  right: 0;
+}
+.aw-figure .permit-art {
+  width: min(100%, 588px);
+}
+.aw-controls {
+  grid-area: controls;
+  margin-top: 8px;
+}
+.aw-controls .aw-options button {
   white-space: nowrap;
 }
-.aw-options button::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: linear-gradient(90deg, #5d93ff, #8bf3ff);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.aw-options button[aria-pressed='true']::after {
-  transform: scaleX(1);
-  box-shadow: 0 1px 15px #4c91ff85;
-}
-.aw-options button:is([aria-pressed='true'], :hover) {
-  color: white;
-}
 .aw-explain {
+  grid-area: detail;
   display: grid;
+  align-self: start;
+  border-top: 1px solid #32476a;
+  margin-top: clamp(24px, 2.25vw, 34px);
+  padding-block: clamp(23px, 2vw, 30px) clamp(18px, 1.8vw, 28px);
 }
 .aw-explain > div {
   grid-area: 1/1;
@@ -4472,72 +4447,30 @@ html:lang(ko) #aw-title {
   visibility: hidden;
 }
 .aw-explain h3 {
-  font-size: clamp(20px, 1.65vw, 25px);
+  font-size: clamp(19px, 1.65vw, 25px);
   font-weight: 590;
-  line-height: 1.26;
+  line-height: 1.28;
 }
 .aw-explain p {
   font-size: clamp(15px, 1.13vw, 17px);
   margin-top: 10px;
-  line-height: 1.67;
+  line-height: 1.65;
 }
-.aw-copy .inline {
-  margin-top: 23px;
-  min-height: 36px;
+.aw-try {
+  justify-self: start;
+  grid-area: reader;
+  font-weight: 570;
+  font-size: clamp(15px, 1.15vw, 17px);
+  min-height: 44px;
+  margin-top: 8px;
 }
-.aw-copy .inline:hover,
+.aw-try:hover,
 .aw-technical dd a:hover {
   color: white;
 }
-.aw-figure {
-  position: relative;
-  text-align: center;
-  min-width: 0;
-}
-.permit-art {
-  width: 100%;
-  height: auto;
-  display: block;
-  stroke: none;
-  overflow: visible;
-}
-.wa-glyph {
-  display: none;
-}
-#agent-wallet[data-step='0'] .wa-key,
-#agent-wallet[data-step='1'] .wa-limit,
-#agent-wallet[data-step='2'] .wa-ticket,
-#agent-wallet[data-step='3'] .wa-lock {
-  display: block;
-}
-.wa-trace {
-  stroke-dasharray: 26 245;
-}
-.wa-edge-light {
-  stroke-dasharray: 100 520;
-}
-.aw-figure figcaption {
-  justify-content: center;
-  margin-top: 12px;
-  min-height: 66px;
-}
-.aw-figure figcaption span {
-  display: block;
-  color: var(--text);
-  font-size: 14px;
-  letter-spacing: 0.015em;
-}
-.aw-figure figcaption strong {
-  font-size: clamp(21px, 1.85vw, 27px);
-  letter-spacing: -0.035em;
-  font-weight: 580;
-  font-variant-numeric: tabular-nums;
-}
-.wa-deck {
-  transform: translate(var(--wallet-x, 0px), var(--wallet-y, 0px));
-}
 .aw-technical {
-  grid-column: 1/-1;
+  grid-area: technical;
+  margin-top: 28px;
   border: 0;
   border-top: 1px solid #314361;
 }
@@ -4575,28 +4508,10 @@ html:lang(ko) #aw-title {
   margin: 0 18px 0 0;
   font-size: 14px;
 }
-@keyframes wa-route {
-  to {
-    stroke-dashoffset: -271;
-  }
-}
-@keyframes wa-orbit {
-  to {
-    stroke-dashoffset: -1240;
-  }
-}
-@keyframes wa-lift {
-  from {
-    transform: translateY(16px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
 @keyframes wa-reveal {
   from {
-    opacity: 0.25;
-    transform: translateY(6px);
+    opacity: 0;
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
@@ -4604,79 +4519,62 @@ html:lang(ko) #aw-title {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .aw-options button::after {
-    transition: transform 0.26s;
-  }
-  .wa-deck {
-    transition: transform 0.45s ease-out;
-  }
-  .aw-figure.in-view .wa-trace {
-    animation: wa-route 2.1s ease-out 2;
-  }
-  .aw-figure.in-view .wa-edge-light {
-    animation: wa-orbit 4.4s linear;
-  }
-  .aw-figure.in-view .wa-top {
-    animation: wa-lift 0.9s cubic-bezier(0.18, 0.76, 0.28, 1);
-  }
-  .aw-figure.in-view .wa-middle {
-    animation: wa-lift 0.68s ease-out;
-  }
-  .wa-glyph,
-  .aw-explain > div:not([hidden]),
-  .aw-figure figcaption > div:not([hidden]) {
+  .aw-explain > div:not([hidden]) {
     animation: wa-reveal 0.42s ease-out;
   }
+  .aw-figure .scene-code {
+    transition: color 0.45s;
+  }
 }
-@media (max-width: 960px) {
+@media (min-width: 881px) and (max-width: 1100px) {
+  .aw-figure .scene-code {
+    top: -3%;
+  }
   .aw-layout {
-    column-gap: 3%;
-  }
-  .aw-options {
-    justify-content: space-between;
-    gap: 0;
-  }
-  #aw-title {
-    font-size: clamp(30px, 3.8vw, 37px);
+    column-gap: 4%;
+    grid-template-columns: minmax(0, 43fr) minmax(0, 53fr);
   }
 }
-@media (max-width: 810px) {
-  #agent-wallet {
-    background: radial-gradient(ellipse 68% 35% at 50% 67%, #102e73, transparent), var(--navy);
-  }
+@media (max-width: 880px) {
   #agent-wallet::before {
-    mask-image: radial-gradient(ellipse 70% 38% at 50% 65%, black, transparent);
+    mask-image: radial-gradient(ellipse 78% 37% at 50% 44%, black, transparent);
   }
   .aw-layout {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    padding-block: 45px 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'art' 'controls' 'detail' 'reader' 'technical';
+    grid-template-rows: auto;
+    padding-block: 40px 10px;
   }
   #aw-title {
-    font-size: clamp(30px, 7.95vw, 46px);
-    margin-block: 14px;
+    font-size: clamp(29px, 7.9vw, 44px);
+    margin-block: 12px;
   }
   .aw-lead {
-    max-width: 54ch;
-  }
-  .aw-options {
-    margin: 14px 0 18px;
-    max-width: 500px;
-  }
-  .aw-options button {
-    min-height: 46px;
-    font-size: clamp(13px, 3.4vw, 16px);
-  }
-  .aw-copy .inline {
-    margin-top: 12px;
-    font-size: 15px;
+    max-width: 55ch;
   }
   .aw-figure {
-    width: min(100%, 460px);
-    margin: auto;
+    margin: 8px 0 0;
+    padding-top: 12px;
   }
-  .aw-figure figcaption {
+  .aw-figure .scene-code {
+    top: 0;
+  }
+  .aw-figure .permit-art {
+    width: min(100%, 495px);
+  }
+  .aw-controls {
     margin-top: 2px;
+  }
+  .aw-controls .aw-options button {
+    min-height: 44px;
+  }
+  .aw-explain {
+    padding: 0;
+    border: none;
+    margin-top: 14px;
+  }
+  .aw-explain p {
+    margin-top: 8px;
   }
   .aw-technical dl {
     grid-template-columns: 1fr;
@@ -4687,5 +4585,17 @@ html:lang(ko) #aw-title {
   }
   .aw-technical summary {
     font-size: 16px;
+  }
+}
+@media (max-width: 520px) {
+  .aw-figure {
+    margin-top: 12px;
+    padding-top: 15px;
+  }
+  .aw-controls .aw-options button {
+    font-size: clamp(11px, 3.45vw, 15px);
+  }
+  .aw-layout .aw-technical {
+    margin-top: 16px;
   }
 }

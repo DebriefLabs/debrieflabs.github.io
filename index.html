@@ -35,9 +35,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="labs.css?v=0a530a1dfbc5" />
+    <link rel="stylesheet" href="labs.css?v=bf3270b6b490" />
     <script src="labs-site.js?v=fb9c7aa3c707" defer></script>
-    <script src="labs.js?v=3684647c0099" defer></script>
+    <script src="labs.js?v=4910fb1ed7b4" defer></script>
   </head>
   <body id="top">
     <svg class="lab-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -293,7 +293,13 @@
           </div>
         </div>
       </section>
-      <section id="agent-wallet" aria-labelledby="aw-title" data-step="0">
+      <section
+        id="agent-wallet"
+        class="protocol-band"
+        aria-labelledby="aw-title"
+        data-scene="wallet"
+        data-step="0"
+      >
         <div class="wrap aw-layout">
           <div class="aw-copy">
             <p class="label" data-ko="비수탁 에이전트 지갑">Non-custodial Agent Wallet</p>
@@ -302,326 +308,127 @@
             </h2>
             <p
               class="aw-lead"
-              data-ko="독자가 기사 한 편에 쓸 금액과 시간을 정합니다. 에이전트는 승인한 범위에서만 새 구간을 결제할 수 있습니다."
+              data-ko="기사 한 편에 쓸 금액과 시간을 정하세요. 에이전트는 그 범위 안에서 새로 읽는 구간만 결제합니다."
             >
-              Readers set a budget and a time limit for one article. The agent can pay for new sections only
-              within those limits.
+              Set a budget and a time limit for one article. Your agent can only pay for new sections within
+              those limits.
             </p>
-            <div class="aw-options" role="group" aria-label="Wallet controls" data-ko-label="지갑 권한 단계">
-              <button
-                type="button"
-                id="permission-0"
-                aria-controls="access-0"
-                aria-pressed="true"
-                data-ko="패스키"
-              >
-                Passkey
-              </button>
-              <button
-                type="button"
-                id="permission-1"
-                aria-controls="access-1"
-                aria-pressed="false"
-                data-ko="한도 설정"
-              >
-                Limits
-              </button>
-              <button
-                type="button"
-                id="permission-2"
-                aria-controls="access-2"
-                aria-pressed="false"
-                data-ko="세션 키"
-              >
-                Session key
-              </button>
-              <button
-                type="button"
-                id="permission-3"
-                aria-controls="access-3"
-                aria-pressed="false"
-                data-ko="승인 철회"
-              >
-                Revoke
-              </button>
-            </div>
-            <div class="aw-explain" aria-live="polite">
-              <div role="region" aria-labelledby="permission-0" id="access-0">
-                <h3 data-ko="패스키로 지갑을 만듭니다">Create a wallet with a passkey</h3>
-                <p
-                  data-ko="패스키의 공개 키를 스마트 계정에 등록합니다. Debrief Labs는 개인 키를 보관하지 않습니다. 로그인과 결제 승인은 별개입니다."
-                >
-                  Your smart account registers the public key of your passkey. Debrief Labs never holds the
-                  private key. Signing in does not authorize a payment.
-                </p>
-              </div>
-              <div role="region" aria-labelledby="permission-1" id="access-1" hidden>
-                <h3 data-ko="기사마다 금액과 기간을 정합니다">Approve one article at a time</h3>
-                <p
-                  data-ko="열람할 기사와 한도, 유효 시간을 확인하고 패스키로 한 번 승인합니다. 예를 들어 15분 동안 한 구간에 0.02 USDC씩 최대 세 구간까지 허용할 수 있습니다."
-                >
-                  Choose an article, a spending cap and an expiry. For example, one passkey approval can cover
-                  three sections at 0.02 USDC each for up to 15 minutes.
-                </p>
-              </div>
-              <div role="region" aria-labelledby="permission-2" id="access-2" hidden>
-                <h3 data-ko="임시 키가 구간별로 서명합니다">A temporary key signs each request</h3>
-                <p
-                  data-ko="새 구간에서 1.5초간 스크롤을 멈추면 탭의 임시 키가 요청에 서명합니다. 중계 서버가 구간별 네트워크 수수료를 대납하고, 계약이 기한 초과와 중복 결제, 한도 초과를 차단합니다."
-                >
-                  When you pause on a new section for 1.5 seconds, a key in this tab signs a short-lived
-                  request. The relay pays the network fee. The contract rejects expired, duplicate or
-                  over-budget charges.
-                </p>
-              </div>
-              <div role="region" aria-labelledby="permission-3" id="access-3" hidden>
-                <h3 data-ko="추가 결제를 차단합니다">Stop new charges</h3>
-                <p
-                  data-ko="일시정지는 탭에서 새 요청을 멈춥니다. 승인을 철회하려면 USDC 허용액을 0으로 바꾸는 거래에 서명합니다. 철회가 확정되기 전에는 이미 보낸 요청이 처리될 수 있습니다."
-                >
-                  Pausing stops new requests in the tab. To revoke permission, sign a transaction that resets
-                  the USDC allowance to zero. A pending charge can still settle before revocation confirms.
-                </p>
-              </div>
-            </div>
-            <a class="inline" href="#demo" data-ko="기사로 체험하기"
-              >Try the reader <svg aria-hidden="true"><use href="#down" /></svg
-            ></a>
           </div>
-          <figure class="aw-figure">
-            <svg class="permit-art" viewBox="0 0 620 445" aria-hidden="true">
-              <defs>
-                <linearGradient id="wa-surface" x1="0" y1="0" x2="1" y2="1">
-                  <stop stop-color="#5eafff" />
-                  <stop offset=".38" stop-color="#2863ef" />
-                  <stop offset="1" stop-color="#142b87" />
-                </linearGradient>
-                <linearGradient id="wa-edge">
-                  <stop stop-color="#254cbb" />
-                  <stop offset=".5" stop-color="#78d9ff" />
-                  <stop offset="1" stop-color="#263da0" />
-                </linearGradient>
-                <linearGradient id="wa-line">
-                  <stop stop-color="#6cb7ff" />
-                  <stop offset=".53" stop-color="#f6fcff" />
-                  <stop offset="1" stop-color="#9e9bff" />
-                </linearGradient>
-                <radialGradient id="wa-halo">
-                  <stop stop-color="#216bff" stop-opacity=".74" />
-                  <stop offset="1" stop-color="#2264ff" stop-opacity="0" />
-                </radialGradient>
-                <filter id="wa-glow" x="-80%" y="-80%" width="260%" height="260%">
-                  <feGaussianBlur stdDeviation="4" />
-                </filter>
-                <g id="circuit" stroke-width="1">
-                  <path d="M24 148V110l12 -12V80" />
-                  <circle cx="24" cy="148" r="1.6" />
-                  <path d="M37 148V105l12 -12V80" />
-                  <circle cx="37" cy="148" r="1.6" />
-                  <path d="M50 148V100l12 -12V80" />
-                  <circle cx="50" cy="148" r="1.6" />
-                  <path d="M63 148V95l12 -12V80" />
-                  <circle cx="63" cy="148" r="1.6" />
-                  <path d="M76 148V90l12 -12V80" />
-                  <circle cx="76" cy="148" r="1.6" />
-                  <path d="M89 148V85l12 -12V80" />
-                  <circle cx="89" cy="148" r="1.6" />
-                  <path d="M102 148V80l12 -12V80" />
-                  <circle cx="102" cy="148" r="1.6" />
-                </g>
-                <g id="wa-plate">
-                  <rect
-                    x="-166"
-                    y="-166"
-                    width="332"
-                    height="332"
-                    rx="26"
-                    fill="url(#wa-edge)"
-                    stroke="#70acff"
-                    stroke-width="1.5"
-                    transform="translate(10 10)"
-                  />
-                  <rect
-                    x="-166"
-                    y="-166"
-                    width="332"
-                    height="332"
-                    rx="26"
-                    fill="#0b205f"
-                    stroke="url(#wa-line)"
-                    stroke-width="2.6"
-                  />
-                  <rect
-                    x="-157"
-                    y="-157"
-                    width="314"
-                    height="314"
-                    rx="21"
-                    stroke="#6498ff"
-                    stroke-width="1"
-                  />
-                  <g stroke="#75c2ff" opacity=".65">
-                    <use href="#circuit" transform="rotate(0)" />
-                    <use href="#circuit" transform="rotate(90)" />
-                    <use href="#circuit" transform="rotate(180)" />
-                    <use href="#circuit" transform="rotate(270)" />
-                  </g>
-                  <rect x="-69" y="-69" width="138" height="138" rx="14" stroke="#9fc8ff" fill="#163abb" />
-                  <rect x="-56" y="-56" width="112" height="112" rx="10" stroke="#61a7ff" />
-                </g>
-                <g id="wa-routes">
-                  <path
-                    d="M16 307H100L162 271H247M10 277H104L195 225H279M47 331H136L233 275M78 353H130L236 293"
-                  />
-                  <circle cx="16" cy="307" r="2" />
-                  <circle cx="10" cy="277" r="2" />
-                  <circle cx="47" cy="331" r="2" />
-                  <circle cx="78" cy="353" r="2" />
-                </g>
-              </defs>
-              <ellipse fill="url(#wa-halo)" cx="310" cy="235" rx="300" ry="205" />
-              <g stroke="#70a9ff" stroke-width="1">
-                <g opacity=".44">
-                  <use href="#wa-routes" />
-                  <use href="#wa-routes" transform="translate(620 0) scale(-1 1)" />
-                </g>
-                <g class="wa-trace" stroke="#81f1ff" stroke-width="2">
-                  <use href="#wa-routes" />
-                  <use href="#wa-routes" transform="translate(620 0) scale(-1 1)" />
-                </g>
-              </g>
-              <g class="wa-deck">
-                <g transform="matrix(.7 .38 -.7 .38 310 294)"><use href="#wa-plate" /></g>
-                <g class="wa-middle">
-                  <g transform="matrix(.7 .38 -.7 .38 310 230)">
-                    <use href="#wa-plate" />
-                    <rect
-                      x="-163"
-                      y="-163"
-                      width="326"
-                      height="326"
-                      rx="24"
-                      fill="#347dff"
-                      opacity=".46"
-                      stroke="#a5d8ff"
-                    />
-                  </g>
-                </g>
-                <g class="wa-top">
-                  <g transform="matrix(.7 .38 -.7 .38 310 160)">
-                    <use href="#wa-plate" />
-                    <rect
-                      x="-165"
-                      y="-165"
-                      width="330"
-                      height="330"
-                      rx="25"
-                      fill="url(#wa-surface)"
-                      stroke="url(#wa-line)"
-                      stroke-width="3"
-                    />
-                    <rect
-                      x="-154"
-                      y="-154"
-                      width="308"
-                      height="308"
-                      rx="20"
-                      stroke="#cbe7ff"
-                      stroke-opacity=".6"
-                    />
-                    <rect
-                      class="wa-edge-light"
-                      x="-160"
-                      y="-160"
-                      width="320"
-                      height="320"
-                      rx="22"
-                      stroke="#8dfeff"
-                      stroke-width="4"
-                    />
-                    <circle r="118" stroke="#bde9ff" stroke-dasharray="2 7" stroke-width="3" />
-                    <circle r="106" stroke="#8fdcff" stroke-width="2" />
-                    <circle r="88" fill="#112777" stroke="#a4e4ff" stroke-width="3" />
-                    <path
-                      d="M-138 -100v-24q0 -14 14 -14h24M138 100v24q0 14 -14 14h-24M-138 100v24q0 14 14 14h24M138 -100v-24q0 -14 -14 -14h-24"
-                      stroke="#c0edff"
-                      stroke-width="3"
-                    />
-                  </g>
-                  <ellipse
-                    cx="310"
-                    cy="162"
-                    rx="77"
-                    ry="42"
-                    fill="#368aff"
-                    filter="url(#wa-glow)"
-                    opacity=".65"
-                  />
-                  <path d="M249 162V90L371 90V162" fill="#60e3ff" opacity=".085" />
-                  <g class="wa-token">
-                    <path
-                      d="M310 38Q341 60 374 61V109Q374 156 310 186Q246 156 246 109V61Q279 60 310 38Z"
-                      stroke="#539bff"
-                      stroke-width="8"
-                      filter="url(#wa-glow)"
-                    />
-                    <path
-                      d="M310 38Q341 60 374 61V109Q374 156 310 186Q246 156 246 109V61Q279 60 310 38Z"
-                      fill="url(#wa-surface)"
-                      stroke="url(#wa-line)"
-                      stroke-width="3"
-                    />
-                    <path
-                      d="M310 49Q340 68 365 69V109Q365 150 310 176Q255 150 255 109V69Q280 68 310 49Z"
-                      stroke="#b4edff"
-                      stroke-width="1.2"
-                      opacity=".74"
-                    />
-                    <g stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                      <g class="wa-glyph wa-key">
-                        <circle cx="296" cy="100" r="12" />
-                        <path
-                          d="M276 131Q276 114 296 114Q316 114 316 131M331 105V135M331 124H338M331 131H336"
-                        />
-                        <circle cx="331" cy="96" r="9" />
-                      </g>
-                      <g class="wa-glyph wa-limit">
-                        <path d="M281 94H339M281 112H339M281 130H339" />
-                        <g fill="#2860ed">
-                          <circle cx="299" cy="94" r="6" />
-                          <circle cx="322" cy="112" r="6" />
-                          <circle cx="305" cy="130" r="6" />
-                        </g>
-                      </g>
-                      <g class="wa-glyph wa-ticket"><path d="M284 115 303 132 337 92" /></g>
-                      <g class="wa-glyph wa-lock">
-                        <rect x="287" y="106" width="46" height="31" rx="6" />
-                        <path d="M296 106V96a14 14 0 0 1 28 0v10M310 119v6" />
-                      </g>
-                    </g>
-                  </g>
-                </g>
-              </g>
-            </svg>
-            <figcaption>
-              <div>
-                <span data-ko="지갑 소유 확인">Wallet owner</span
-                ><strong data-ko="WebAuthn · P-256">WebAuthn · P-256</strong>
-              </div>
-              <div hidden>
-                <span data-ko="승인 예시">Example permission</span
-                ><strong data-ko="0.06 USDC · 15분">0.06 USDC · 15 min</strong>
-              </div>
-              <div hidden>
-                <span data-ko="구간 요청 유효 시간">Request lifetime</span
-                ><strong data-ko="최대 45초">Up to 45 seconds</strong>
-              </div>
-              <div hidden>
-                <span data-ko="철회 확정 후 허용액">Allowance after revocation</span
-                ><strong data-ko="0.00 USDC">0.00 USDC</strong>
-              </div>
-            </figcaption>
+          <figure class="aw-figure scene-art">
+            <canvas
+              class="permit-art"
+              width="1480"
+              height="1160"
+              role="img"
+              aria-label="A passkey secures the wallet. The session key signs requests within your budget. Revoking permission stops new charges."
+              data-ko-label="패스키로 지갑을 보호하고 한도를 설정합니다. 세션 키로 구간 결제를 승인하고, 철회하면 추가 결제가 차단됩니다."
+            ></canvas>
+            <figcaption class="scene-code"><i></i><span>WebAuthn · P-256</span></figcaption>
           </figure>
+          <div class="scene-controls aw-controls">
+            <ol class="aw-options" aria-label="Wallet permissions" data-ko-label="지갑 권한 단계">
+              <li>
+                <button
+                  type="button"
+                  id="permission-0"
+                  aria-controls="access-0"
+                  aria-pressed="true"
+                  data-code="WebAuthn · P-256"
+                  data-ko="패스키"
+                >
+                  Passkey
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  id="permission-1"
+                  aria-controls="access-1"
+                  aria-pressed="false"
+                  data-code="0.06 USDC · 15 min"
+                  data-ko-code="0.06 USDC · 15분"
+                  data-ko="한도 설정"
+                >
+                  Limits
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  id="permission-2"
+                  aria-controls="access-2"
+                  aria-pressed="false"
+                  data-code="Request · 45s max"
+                  data-ko-code="요청 유효 시간 최대 45초"
+                  data-ko="세션 키"
+                >
+                  Session key
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  id="permission-3"
+                  aria-controls="access-3"
+                  aria-pressed="false"
+                  data-code="Allowance · 0.00 USDC"
+                  data-ko-code="허용액 0.00 USDC"
+                  data-ko="승인 철회"
+                >
+                  Revoke
+                </button>
+              </li>
+            </ol>
+            <button
+              type="button"
+              class="scene-toggle"
+              title="Pause Agent Wallet animation"
+              aria-label="Pause Agent Wallet animation"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 5v10m6-10v10" /></svg>
+            </button>
+          </div>
+          <div class="aw-explain">
+            <div role="region" aria-labelledby="permission-0" id="access-0">
+              <h3 data-ko="패스키로 지갑을 만듭니다">Create a wallet with a passkey</h3>
+              <p
+                data-ko="패스키의 공개 키를 스마트 계정에 등록합니다. Debrief Labs는 개인 키를 보관하지 않습니다. 결제는 별도로 승인합니다."
+              >
+                Your smart account registers your passkey’s public key. Debrief Labs never holds the private
+                key. You approve spending separately.
+              </p>
+            </div>
+            <div role="region" aria-labelledby="permission-1" id="access-1" hidden>
+              <h3 data-ko="기사마다 결제 한도를 정합니다">Set a limit for one article</h3>
+              <p
+                data-ko="패스키로 15분간 최대 0.06 USDC를 승인합니다. 한 구간에 0.02 USDC씩, 최대 세 구간까지 읽을 수 있습니다."
+              >
+                One passkey approval can cover three sections at 0.02 USDC each. In this example, the limit is
+                0.06 USDC and expires in 15 minutes.
+              </p>
+            </div>
+            <div role="region" aria-labelledby="permission-2" id="access-2" hidden>
+              <h3 data-ko="세션 키가 구간별로 서명합니다">Sign each request with a session key</h3>
+              <p
+                data-ko="새 구간에 1.5초간 머물면 이 탭의 임시 키가 결제 요청에 서명합니다. 스마트 계약은 만료된 요청과 중복 결제, 한도 초과를 차단합니다."
+              >
+                After 1.5 seconds on a new section, a temporary key in this tab signs the request. The
+                contract rejects expired, duplicate or over-budget charges.
+              </p>
+            </div>
+            <div role="region" aria-labelledby="permission-3" id="access-3" hidden>
+              <h3 data-ko="승인을 철회해 추가 결제를 막습니다">Revoke permission to stop payments</h3>
+              <p
+                data-ko="USDC 허용액을 0으로 바꾸는 거래에 서명합니다. 철회가 확정되기 전에는 이미 보낸 요청이 처리될 수 있습니다."
+              >
+                Sign a transaction to reset the USDC allowance to zero. A pending charge can still settle
+                before the revocation is confirmed.
+              </p>
+            </div>
+          </div>
+          <a class="inline aw-try" href="#demo" data-ko="기사로 체험하기"
+            >Try the reader <svg aria-hidden="true"><use href="#down" /></svg
+          ></a>
           <details class="aw-technical">
             <summary data-ko="지갑의 기술 구조와 검증 범위">Wallet architecture and test coverage</summary>
             <dl>
@@ -654,11 +461,12 @@
               <div>
                 <dt data-ko="세션 키와 중계 서버">Session key and relay</dt>
                 <dd
-                  data-ko="메모리에만 둔 임시 키가 기사, 구간, 주문 번호, 기한을 묶어 서명합니다. 계약은 지정된 중계 서버와 유효한 서명을 모두 확인합니다. 탭을 새로고침하면 키가 사라지지만 온체인 승인은 별도로 철회해야 합니다."
+                  data-ko="메모리에만 둔 임시 키가 기사, 구간, 주문 번호, 기한을 묶어 서명합니다. 계약은 지정된 중계 서버와 유효한 서명을 모두 확인합니다. 중계 서버가 구간별 네트워크 수수료를 대납합니다. 일시정지는 새 요청만 멈춥니다. 탭을 새로고침하면 키가 사라지지만 온체인 승인은 별도로 철회해야 합니다."
                 >
                   An in-memory key signs the article, section, order reference and deadline. The contract
-                  requires both the designated relay and a valid signature. Reloading clears the key. On-chain
-                  revocation is a separate action.
+                  requires both the designated relay and a valid signature. The relay pays network fees.
+                  Pausing stops new requests. Reloading clears the key. On-chain revocation is a separate
+                  action.
                 </dd>
               </div>
               <div>
