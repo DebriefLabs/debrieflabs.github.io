@@ -35,9 +35,9 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="labs.css?v=bf3270b6b490" />
+    <link rel="stylesheet" href="labs.css?v=40ff1e395f48" />
     <script src="labs-site.js?v=fb9c7aa3c707" defer></script>
-    <script src="labs.js?v=4910fb1ed7b4" defer></script>
+    <script src="labs.js?v=93cf452567b7" defer></script>
   </head>
   <body id="top">
     <svg class="lab-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -953,7 +953,9 @@
                   role="img"
                   aria-label="An agent requests a stock quote, receives an HTTP 402 response, then retries with a payment of 0.02 USDC to unlock the data."
                 ></canvas>
-                <div class="scene-code" aria-hidden="true"><i></i><span>GET /quote</span></div>
+                <div class="scene-code">
+                  <b class="quote-direction">Agent → API</b><span>GET /quote</span>
+                </div>
               </div>
               <div class="scene-controls">
                 <ol data-ko-label="x402 결제 단계" aria-label="Steps in the x402 example">
@@ -1301,8 +1303,8 @@
                 it, one section at a time.
               </p>
               <p lang="ko" hidden>
-                Debrief Labs는 금융 미디어를 위해 AI 예측을 검증하는 도구와 독자가 원하는 구간만 결제해 읽을
-                수 있는 서비스를 만듭니다.
+                Debrief Labs는 금융 미디어를 위해 AI&nbsp;예측을 검증하는 도구와 독자가 원하는 구간만 결제해
+                읽을&nbsp;수&nbsp;있는 서비스를 만듭니다.
               </p>
               <div class="profile-actions">
                 <button type="button" class="btn dark" id="print-profile">

@@ -3318,6 +3318,53 @@ details p,
 [data-scene][data-step='3'] .scene-code {
   color: #79f4cf;
 }
+/* The sender, response code and selected step remain visible when the user pauses. */
+#data-case .scene-code {
+  display: grid;
+  gap: 4px;
+  top: 12%;
+  right: 0;
+  min-width: 9.5em;
+  padding: 10px 14px;
+  font-size: clamp(13px, 1.12vw, 16px);
+  border-color: color-mix(in srgb, currentColor 44%, transparent);
+}
+.quote-direction {
+  color: var(--panel-text);
+  font:
+    520 13px/1.35 Lab,
+    sans-serif;
+}
+#data-case .scene-controls li button[aria-pressed='true'] {
+  background: linear-gradient(#3d77ee40, transparent 95%);
+  font-weight: 650;
+}
+#data-case.scene-paused .scene-controls li button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+#data-case.scene-paused .scene-toggle {
+  color: white;
+  background: #2456c6;
+  border-color: #639eff;
+}
+@media (max-width: 1100px) {
+  #data-case .scene-code {
+    top: 4%;
+    min-width: 0;
+    padding: 7px 10px;
+  }
+}
+@media (max-width: 520px) {
+  #data-case .scene-code {
+    top: 0;
+    font-size: 11px;
+    padding: 6px 8px;
+    gap: 1px;
+  }
+  .quote-direction {
+    font-size: 11px;
+  }
+}
 .scene-controls {
   display: flex;
   align-items: center;
@@ -3762,11 +3809,19 @@ details p,
   column-gap: 8%;
   margin-top: clamp(34px, 3.4vw, 56px);
 }
-.profile-lead h2 {
+/* Center the introduction against all three topics, without stretching its internal spacing. */
+.profile-lead {
+  align-self: center;
+  min-width: 0;
+}
+#company-title {
   display: flex;
   align-items: center;
   margin: 0;
-  gap: 0.27em;
+  padding: 0;
+  gap: 0.24em;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
   font-weight: 690;
   font-size: clamp(34px, 3.65vw, 54px);
 }
@@ -3776,7 +3831,8 @@ details p,
   color: var(--blue);
 }
 .profile-lead p {
-  margin-block: 22px 30px;
+  margin-block: 24px 30px;
+  text-wrap: balance;
   font-size: clamp(19px, 1.6vw, 24px);
   line-height: 1.5;
   color: #334764;
@@ -3900,7 +3956,7 @@ details p,
     align-self: center;
     margin: 0;
   }
-  .profile-lead h2 {
+  #company-title {
     font-size: clamp(30px, 8.9vw, 43px);
   }
   .profile-bar .label {
@@ -3954,7 +4010,7 @@ details p,
   .print-brief .profile-bar {
     padding-bottom: 4mm;
   }
-  .print-brief .profile-lead h2 {
+  .print-brief #company-title {
     font-size: 28pt;
   }
   .print-brief #company .profile-lead p {
@@ -4127,16 +4183,35 @@ html:lang(ko) .protocol-copy h2 em {
   }
 }
 
-/* Logo downloads share the same master artwork as the site masthead. */
+/* Give the two profile actions a common baseline and equal hit areas in both languages. */
 .profile-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px clamp(14px, 1.8vw, 26px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, clamp(314px, 24.5vw, 362px));
 }
-.kit-jump {
+.profile-actions > :is(button, a) {
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 8px;
   font-size: 15px;
-  white-space: nowrap;
+  line-height: 1.4;
+  font-weight: 570;
+}
+.profile-actions svg {
+  width: 17px;
+  height: 17px;
+}
+.profile-actions .kit-jump {
+  background: #ffffffcc;
+  border: 1px solid #c4d2e8;
+}
+.profile-actions .kit-jump:hover {
+  color: var(--blue);
+  border-color: var(--ice);
+  background: #fff;
 }
 html:lang(ko) .topbar .profile-word {
   display: inline;
@@ -4272,8 +4347,9 @@ footer a[data-site-link]:not(.brand) {
   .kit-item figcaption strong {
     width: 100%;
   }
-  .kit-jump {
+  .profile-actions > :is(button, a) {
     font-size: 14px;
+    padding-inline: 8px;
   }
 }
 @media (max-width: 810px) {
@@ -4320,10 +4396,9 @@ footer a[data-site-link]:not(.brand) {
   footer .brand {
     width: 100%;
   }
-  #print-profile {
-    font-size: 14px;
-    padding-inline: 12px;
-    gap: 8px;
+  .profile-actions {
+    width: 100%;
+    gap: 10px;
   }
 }
 

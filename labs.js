@@ -448,6 +448,92 @@ function initPaymentScene(panel) {
     dot(-114 + pos * 14.25, h, 4, '#fff')
     dot(...points[16], 4.5, '#fff')
   }
+  // Keep the quote hidden until the API has accepted payment. The plate shows the
+  // actual operation at each step, including when the user steps through it manually.
+  function quoteFace() {
+    if (stage === 3) return article()
+    glyph(-115, -115, 34)
+    trace(-65, -105, 105, '#def6ff', 7)
+    trace(-65, -89, 68, '#b1dbff9c', 4)
+    for (let j = 0; j < 3; j++) dot(81 + j * 15, -100, 3, '#d0efff')
+    if (stage === 0) {
+      // Search the data feed.
+      for (let j = 0; j < 4; j++) trace(-108, -38 + j * 32, 216, '#92ccff55', 1.7)
+      ring(-13, 0, 60, 60, '#b9f0ff99', 1.6)
+      ring(-13, 0, 60, 60, '#c5ffff', 3, time * 1.4, time * 1.4 + 1.55)
+      g.shadowColor = '#46f4ff'
+      g.shadowBlur = 14
+      ring(-13, 0, 43, 43, '#f1fbff', 9)
+      stroke(
+        [
+          [19, 32],
+          [63, 76],
+        ],
+        '#f1fbff',
+        12,
+      )
+      stroke(
+        [
+          [-36, 9],
+          [-20, -6],
+          [-8, 4],
+          [10, -17],
+        ],
+        '#8fffff',
+        5,
+      )
+      g.shadowBlur = 0
+      trace(-108, 101, 121, '#c4e9ff96', 5)
+    } else if (stage === 1) {
+      // The API returns a price, before any transfer takes place.
+      surface(-113, -62, 226, 137, 16, '#21105496', '#e1d4ffb0', 2)
+      g.textAlign = 'center'
+      g.fillStyle = '#fff'
+      g.font = '680 74px Lab, sans-serif'
+      g.fillText('0.02', 0, 12)
+      g.font = '640 32px Lab, sans-serif'
+      g.fillStyle = '#ded4ff'
+      g.fillText('USDC', 0, 54)
+      g.setLineDash([7, 8])
+      trace(-105, 100, 210, '#e0dfff', 2.8)
+      g.setLineDash([])
+    } else {
+      // Reveal the signed authorization as a single handwritten stroke.
+      trace(-108, 67, 216, '#c5ffff99', 2.5)
+      trace(-106, 92, 88, '#a7deffb0', 5)
+      trace(-106, -52, 136, '#a7deffb0', 4)
+      const f = smooth(clamp(progress * 2.4))
+      g.save()
+      g.setLineDash([480, 480])
+      g.lineDashOffset = 480 * (1 - f)
+      g.lineWidth = 7
+      g.strokeStyle = '#f4ffff'
+      g.shadowColor = '#33ffff'
+      g.shadowBlur = 14
+      g.stroke(signature)
+      g.restore()
+      stroke(
+        [
+          [79, 96],
+          [90, 107],
+          [111, 83],
+        ],
+        '#c6ffff',
+        6,
+      )
+    }
+  }
+  const signature =
+    scene === 'quote' &&
+    new Path2D(
+      'M-104 40 C-44 -43 -20 -66 -57 10 S-14 22 6 -13 Q-17 56 26 12 Q43 -5 39 19 Q49 33 72 11 L108 -10',
+    )
+  const quoteSurfaces = [
+    ['#1e4dc4', '#3474f5', '#1150d8', '#1537ae', '#302eaf'],
+    ['#613ac0', '#9564ff', '#6432d2', '#482ca6', '#291677'],
+    ['#064498', '#0c8dda', '#086bcb', '#1554b9', '#10297e'],
+    ['#075e89', '#0da9be', '#08799e', '#07598e', '#113481'],
+  ]
   function drawLayer(i, a, b, tilt) {
     const lit = intensity[i]
     const lift = 1 - i
@@ -489,7 +575,7 @@ function initPaymentScene(panel) {
     plane(z)
     const front =
       i === 0
-        ? ['#1e4dc4', '#3474f5', '#1150d8', '#1537ae', '#302eaf']
+        ? quoteSurfaces[wallet ? 0 : stage]
         : dark
           ? ['#0a1650', '#183b8f', '#18358b', '#102471', '#170e44']
           : ['#0d398e', '#2165ff', '#399bfa', '#2449c7', '#3323a4']
@@ -520,11 +606,11 @@ function initPaymentScene(panel) {
     }
     if (wallet && i === 0) emitter()
     else if (i === 0) {
-      article()
+      quoteFace()
       const scan = -126 + 252 * progress
       const beam = gradient(scan - 44, 0, scan + 3, 0, ['#c5efff00', '#81f3ff33', '#d6ffffbe'])
       g.save()
-      g.globalAlpha = sin(PI * progress) ** 2
+      g.globalAlpha = (stage === 1 || stage === 2 ? 0.2 : 0.65) * sin(PI * progress) ** 2
       g.fillStyle = beam
       g.fillRect(scan - 44, -121, 46, 242)
       stroke(
@@ -691,6 +777,17 @@ function initPaymentScene(panel) {
         '#edffff',
         7,
       )
+    } else if (kind === 'request') {
+      stroke(
+        [
+          [-20, 19],
+          [18, -19],
+          [17, 6],
+        ],
+        '#f1ffff',
+        6,
+      )
+      trace(-7, -19, 25, '#f1ffff', 6)
     } else if (kind === 'revoked') {
       ring(0, 0, 22, 22, '#f5fbff', 5)
       stroke(
@@ -1338,8 +1435,13 @@ function initPaymentScene(panel) {
     if (scene === 'subscription') return subscriptionScene()
     for (let i = 2; i >= 0; i--) drawLayer(i, a, b, tilt)
     orbit(true)
-    // The signed retry carries the coin to the data layer. On success the quote lights up.
-    const travel = stage === 2 ? smooth(progress) : stage === 3 ? 1 - smooth(progress) : 0
+    // Only the signed retry carries a coin. The other stages identify what travels back and forth.
+    const travel = [
+      0.3 * smooth(progress),
+      0.92 - 0.14 * smooth(progress),
+      smooth(progress),
+      0.87 - 0.58 * smooth(progress),
+    ][stage]
     const theta = 2.37 + 0.17 * sin(time * 0.69) + x * 0.11 - 0.32 * scroll - travel * 1.49
     const tx = 370 + 318 * cos(theta) + x * 17,
       ty = 286 + 149 * sin(theta) - 102 * cos(theta) + y * 16 - 28 * scroll
@@ -1363,13 +1465,15 @@ function initPaymentScene(panel) {
       g.stroke()
       g.restore()
     }
-    coin(tx, ty, time * 0.93 + scroll * 3)
+    if (stage === 2) coin(tx, ty, time * 0.93 + scroll * 3)
+    else medallion(tx, ty, 51, ['request', 'lock', null, 'verified'][stage], -0.08)
   }
   const steps = [...panel.querySelectorAll('.scene-controls li button')]
   const copy = steps.map((step) =>
     el(step.getAttribute('aria-controls') || step.getAttribute('aria-describedby')),
   )
   const code = panel.querySelector('.scene-code span')
+  const direction = panel.querySelector('.quote-direction')
   const animationName = ({ quote: 'x402', wallet: 'Agent Wallet' }[scene] ?? scene) + ' animation'
   const sceneName = { quote: 'x402', wallet: '에이전트 지갑', report: '보고서 의뢰', subscription: '구독' }[
     scene
@@ -1383,6 +1487,19 @@ function initPaymentScene(panel) {
     draw()
   }
   function select(i, manual = false) {
+    // A chosen quote is a still, readable keyframe. Only Play resumes the cycle.
+    if (manual && scene === 'quote' && !motion.matches) {
+      setPaused(true)
+      if (i !== stage) {
+        canvas.animate(
+          [
+            { opacity: 0.68, transform: 'translateY(5px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 300, easing: 'ease-out' },
+        )
+      }
+    }
     stage = i
     progress = 0
     panel.dataset.step = String(i)
@@ -1395,7 +1512,7 @@ function initPaymentScene(panel) {
     if (manual && !active()) {
       progress = 0.5
       intensity[1] = i === 2 ? 1 : 0.82
-      intensity[0] = i === 1 ? 0.7 : 1
+      intensity[0] = i === 1 && wallet ? 0.7 : 1
     }
     paint()
   }
@@ -1435,7 +1552,7 @@ function initPaymentScene(panel) {
         // Blend from the current pose, including rapid manual changes between non-adjacent steps.
         blendWallet(stage, 1 - Math.exp(-dt / 190))
       }
-      intensity[0] += ((stage === 1 ? 0.66 : 1) - intensity[0]) * ease
+      intensity[0] += ((stage === 1 && wallet ? 0.66 : 1) - intensity[0]) * ease
       intensity[1] += ((stage === 2 ? 1 : 0.8) - intensity[1]) * ease
       field.style.setProperty('--drift', (scroll * 32).toFixed(2) + 'px')
       progress += dt / (duration * 1000)
@@ -1467,6 +1584,9 @@ function initPaymentScene(panel) {
   function updateSceneLabels() {
     const step = steps[stage].dataset
     code.textContent = tr(step.code, step.koCode ?? step.code)
+    if (direction)
+      direction.textContent =
+        stage % 2 === 0 ? tr('Agent → API', '에이전트 → API') : tr('API → Agent', 'API → 에이전트')
     toggle.title = tr(
       (paused ? 'Play ' : 'Pause ') + animationName,
       sceneName + ' 애니메이션 ' + (paused ? '재생' : '일시정지'),
@@ -1477,10 +1597,14 @@ function initPaymentScene(panel) {
     updateSceneLabels()
     schedule()
   })
-  toggle.onclick = () => {
-    paused = !paused
-    updateSceneLabels()
+  function setPaused(value) {
+    paused = value
     toggle.querySelector('path').setAttribute('d', paused ? 'M6 4l10 6-10 6z' : 'M7 5v10m6-10v10')
+    panel.classList.toggle('scene-paused', paused)
+  }
+  toggle.onclick = () => {
+    setPaused(!paused)
+    updateSceneLabels()
     schedule()
   }
   field.addEventListener(
